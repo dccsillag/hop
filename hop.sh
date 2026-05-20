@@ -9,6 +9,8 @@
 set -e
 set -o pipefail
 
+VERSION=0.0.1
+
 hostname="$(hostname)"
 hash="$(pwd | sha256sum | cut -d' ' -f1)"
 remote_dir=".local/share/hop/${hostname}-${hash}"
@@ -27,9 +29,28 @@ do_sync() {
         # --exclude='/.git' \
 }
 
+print_help() {
+    echo "Hop version $VERSION"
+    echo "Usage:"
+    echo "  hop [remote_host] [command_to_run]  # sync files and run the command in the remote machine"
+    echo "  hop [remote_host] --clean           # remove the directory in the remote machine"
+    echo "  hop [remote_host] --ssh             # sync files and SSH into the remote machine, in the synced directory"
+    echo "  hop [remote_host] --send [files]    # send the given files to the remote machine (even if they are gitignored)"
+    echo "  hop [remote_host] --remove [files]  # remove the given files from the remote machine"
+}
+
 # Parse command line arguments
+if [ $# = 0 ]; then
+    print_help
+    exit 1
+fi
 user_and_machine="$1"
 shift 1
+if [ $# = 0 ]; then
+    print_help
+    exit 1
+fi
+
 case "$1" in
     --clean) # erase the directory on the remote machine
         ssh "$user_and_machine" "rm -rf '$remote_dir'"
@@ -58,6 +79,7 @@ case "$1" in
         ;;
     --*) # fallback clase for a mismatched flag
         echo "hop: unknown argument $1" 1>&2
+        print_help
         exit 1
         ;;
     *) # Sync & run a command
