@@ -1,0 +1,69 @@
+#!/bin/sh
+
+# hop machine_name 'python src/script_to_run.py --flag 23'
+# hop machine_name --clean
+# hop machine_name --send path/to/send
+# hop machine_name --remove path/to/remove
+# hop machine_name --ssh
+
+set -e
+set -o pipefail
+
+hostname="$(hostname)"
+hash="$(pwd | sha256sum | cut -d' ' -f1)"
+remote_dir=".local/share/hop/${hostname}-${hash}"
+
+# Utils:
+do_sync() {
+    user_and_machine="$1"
+    remote_dir="$2"
+
+    echo "hop: syncing files to $user_and_machine:$remote_dir"
+    rsync -avz --delete --mkpath \
+        --include='**.gitignore' \
+        --filter=':- .gitignore' \
+        --delete-after \
+        ./ "$user_and_machine:$remote_dir/"
+        # --exclude='/.git' \
+}
+
+# Parse command line arguments
+user_and_machine="$1"
+shift 1
+case "$1" in
+    --clean) # erase the directory on the remote machine
+        ssh "$user_and_machine" "rm -rf '$remote_dir'"
+        ;;
+    --send) # copy files (potentially gitignored) to the machine
+        # rsync -avz --mkpath "$@"
+        # for path_to_send in "$@"
+        # do
+        #     :  # TODO
+        # done
+        : # TODO
+        ;;
+    --remove) # remove files (potentially gitignored) from the machine
+        # # XXX should probably be a single rm-within-ssh call instead of a loop
+        # for path_to_remove in "$@"
+        # do
+        #     ssh "$user_and_machine" "set -x && rm '$remote_dir/$path_to_remove'"  # `set -x` to print the rm command to the user
+        # done
+        : # TODO
+        ;;
+    --ssh) # SSH into the remote machine, in the path
+        do_sync "$user_and_machine" "$remote_dir"
+
+        echo "hop: SSHing into the machine"
+        ssh -t "$user_and_machine" "cd '$remote_dir' && exec \$SHELL -il"
+        ;;
+    --*) # fallback clase for a mismatched flag
+        echo "hop: unknown argument $1" 1>&2
+        exit 1
+        ;;
+    *) # Sync & run a command
+        do_sync "$user_and_machine" "$remote_dir"
+
+        echo "hop: running the command"
+        ssh -t "$user_and_machine" "cd '$remote_dir' && ( $@ )"
+        ;;
+esac
