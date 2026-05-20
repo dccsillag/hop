@@ -7,7 +7,6 @@
 # hop machine_name --ssh
 
 set -e
-set -o pipefail
 
 VERSION=0.0.1
 
