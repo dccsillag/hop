@@ -53,7 +53,7 @@ fi
 case "$1" in
     --clean) # erase the directory on the remote machine
         # shellcheck disable=SC2029  # the $remote_dir is meant to be resolved in the client-side
-        ssh "$user_and_machine" "rm -rf '$remote_dir'"
+        ssh -q -t "$user_and_machine" "rm -rf '$remote_dir'"
         ;;
     --send) # copy files (potentially gitignored) to the machine
         # rsync -avz --mkpath "$@"
@@ -75,7 +75,7 @@ case "$1" in
         do_sync "$user_and_machine" "$remote_dir"
 
         echo "hop: SSHing into the machine"
-        ssh -t "$user_and_machine" "cd '$remote_dir' && exec \$SHELL -il"
+        ssh -q -t "$user_and_machine" "cd '$remote_dir' && exec \$SHELL -il"
         ;;
     --*) # fallback clase for a mismatched flag
         echo "hop: unknown argument $1" 1>&2
@@ -86,6 +86,6 @@ case "$1" in
         do_sync "$user_and_machine" "$remote_dir"
 
         echo "hop: running the command"
-        ssh -t "$user_and_machine" "if [ -f ~/.hoprc ]; then . .hoprc; fi; cd '$remote_dir' && ( $* )"
+        ssh -q -t "$user_and_machine" "if [ -f ~/.hoprc ]; then . .hoprc; fi; cd '$remote_dir' && ( $* )"
         ;;
 esac
