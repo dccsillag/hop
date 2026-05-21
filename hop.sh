@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
 # hop machine_name 'python src/script_to_run.py --flag 23'
 # hop machine_name --clean
@@ -89,13 +89,14 @@ case "$1" in
     *) # Sync & run a command
         do_sync "$user_and_machine" "$remote_dir"
 
-        say "running $*"
+        command_to_run="$(printf "%q " "$@")"  # to preserve quoting
+        say "running $command_to_run"
         ssh -q -t "$user_and_machine" "
             set -e
             if [ -f .hoprc ]; then . ./.hoprc; fi
             cd '$remote_dir'
             if [ -f .hoprc ]; then . ./.hoprc; fi
-            $*
+            $command_to_run
         "
         ;;
 esac
