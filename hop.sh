@@ -52,6 +52,7 @@ fi
 
 case "$1" in
     --clean) # erase the directory on the remote machine
+        # shellcheck disable=SC2029  # the $remote_dir is meant to be resolved in the client-side
         ssh "$user_and_machine" "rm -rf '$remote_dir'"
         ;;
     --send) # copy files (potentially gitignored) to the machine
@@ -85,6 +86,6 @@ case "$1" in
         do_sync "$user_and_machine" "$remote_dir"
 
         echo "hop: running the command"
-        ssh -t "$user_and_machine" "cd '$remote_dir' && ( $@ )"
+        ssh -t "$user_and_machine" "cd '$remote_dir' && ( $* )"
         ;;
 esac
