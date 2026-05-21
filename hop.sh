@@ -90,6 +90,12 @@ case "$1" in
         do_sync "$user_and_machine" "$remote_dir"
 
         say "running $*"
-        ssh -q -t "$user_and_machine" "if [ -f ~/.hoprc ]; then . .hoprc; fi; cd '$remote_dir' && ( $* )"
+        ssh -q -t "$user_and_machine" "
+            set -e
+            if [ -f .hoprc ]; then . ./.hoprc; fi
+            cd '$remote_dir'
+            if [ -f .hoprc ]; then . ./.hoprc; fi
+            $*
+        "
         ;;
 esac
