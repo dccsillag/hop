@@ -20,7 +20,7 @@ do_sync() {
     remote_dir="$2"
 
     echo "hop: syncing files to $user_and_machine:$remote_dir"
-    rsync -avz --delete --mkpath \
+    rsync -azP --progress -h --delete --mkpath \
         --include='**.gitignore' \
         --filter=':- .gitignore' \
         --delete-after \
