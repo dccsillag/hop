@@ -15,11 +15,15 @@ hash="$(pwd | sha256sum | cut -d' ' -f1)"
 remote_dir=".local/share/hop/${hostname}-${hash}"
 
 # Utils:
+say() {
+    echo "$(tput setaf 2)$(tput bold)hop:$(tput sgr0)" "$@"
+}
+
 do_sync() {
     user_and_machine="$1"
     remote_dir="$2"
 
-    echo "hop: syncing files to $user_and_machine:$remote_dir"
+    say "syncing files to $user_and_machine:$remote_dir"
     rsync -azP --progress -h --delete --mkpath \
         --include='**.gitignore' \
         --filter=':- .gitignore' \
@@ -74,18 +78,18 @@ case "$1" in
     --ssh) # SSH into the remote machine, in the path
         do_sync "$user_and_machine" "$remote_dir"
 
-        echo "hop: SSHing into the machine"
+        say "SSHing into the machine"
         ssh -q -t "$user_and_machine" "cd '$remote_dir' && exec \$SHELL -il"
         ;;
     --*) # fallback clase for a mismatched flag
-        echo "hop: unknown argument $1" 1>&2
+        say "unknown argument $1" 1>&2
         print_help
         exit 1
         ;;
     *) # Sync & run a command
         do_sync "$user_and_machine" "$remote_dir"
 
-        echo "hop: running the command"
+        say "running $*"
         ssh -q -t "$user_and_machine" "if [ -f ~/.hoprc ]; then . .hoprc; fi; cd '$remote_dir' && ( $* )"
         ;;
 esac
