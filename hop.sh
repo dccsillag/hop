@@ -1,14 +1,10 @@
 #!/usr/bin/env bash
 
-# hop machine_name 'python src/script_to_run.py --flag 23'
-# hop machine_name --clean
-# hop machine_name --send path/to/send
-# hop machine_name --remove path/to/remove
-# hop machine_name --ssh
-
-set -e
-
+# Hop v0.0.1 -- https://github.com/dccsillag/hop
+# Copyright (c) 2026 Daniel Csillag (https://dccsillag.xyz/). All rights reserved.
+# Licensed under the MIT license.
 VERSION=0.0.1
+set -e
 
 # Utils:
 say() {
@@ -16,6 +12,15 @@ say() {
 }
 complain() {
     echo "$(tput bold)$(tput setaf 9)hop:$(tput sgr0)" "$@" 1>&2
+}
+print_help() {
+    echo "Hop version $VERSION"
+    echo "Usage:"
+    echo "  hop [remote_host] [command_to_run]  # sync files and run the command in the remote machine"
+    echo "  hop [remote_host] --clean           # remove the directory in the remote machine"
+    echo "  hop [remote_host] --ssh             # sync files and SSH into the remote machine, in the synced directory"
+    echo "  hop [remote_host] --send [files]    # send the given files to the remote machine (even if they are gitignored)"
+    echo "  hop [remote_host] --remove [files]  # remove the given files from the remote machine"
 }
 
 do_sync() {
@@ -29,16 +34,6 @@ do_sync() {
         --delete-after \
         ./ "$user_and_machine:$remote_dir/"
         # --exclude='/.git' \
-}
-
-print_help() {
-    echo "Hop version $VERSION"
-    echo "Usage:"
-    echo "  hop [remote_host] [command_to_run]  # sync files and run the command in the remote machine"
-    echo "  hop [remote_host] --clean           # remove the directory in the remote machine"
-    echo "  hop [remote_host] --ssh             # sync files and SSH into the remote machine, in the synced directory"
-    echo "  hop [remote_host] --send [files]    # send the given files to the remote machine (even if they are gitignored)"
-    echo "  hop [remote_host] --remove [files]  # remove the given files from the remote machine"
 }
 
 # Check whether we have the required dependencies
