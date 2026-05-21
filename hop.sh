@@ -86,6 +86,6 @@ case "$1" in
         do_sync "$user_and_machine" "$remote_dir"
 
         echo "hop: running the command"
-        ssh -t "$user_and_machine" "cd '$remote_dir' && ( $* )"
+        ssh -t "$user_and_machine" "if [ -f ~/.hoprc ]; then . .hoprc; fi; cd '$remote_dir' && ( $* )"
         ;;
 esac
