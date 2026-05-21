@@ -10,13 +10,12 @@ set -e
 
 VERSION=0.0.1
 
-hostname="$(hostname)"
-hash="$(pwd | sha256sum | cut -d' ' -f1)"
-remote_dir=".local/share/hop/${hostname}-${hash}"
-
 # Utils:
 say() {
-    echo "$(tput setaf 2)$(tput bold)hop:$(tput sgr0)" "$@"
+    echo "$(tput bold)$(tput setaf 2)hop:$(tput sgr0)" "$@"
+}
+complain() {
+    echo "$(tput bold)$(tput setaf 9)hop:$(tput sgr0)" "$@" 1>&2
 }
 
 do_sync() {
@@ -42,6 +41,15 @@ print_help() {
     echo "  hop [remote_host] --remove [files]  # remove the given files from the remote machine"
 }
 
+# Check whether we have the required dependencies
+command -v rsync >/dev/null || ( complain "fatal: missing required dependency 'rsync'"; exit 1 )
+command -v ssh >/dev/null || ( complain "fatal: missing required dependency 'ssh'"; exit 1 )
+
+# Gather info about the project/environment
+hostname="$(hostname)"
+hash="$(pwd | sha256sum | cut -d' ' -f1)"
+remote_dir=".local/share/hop/${hostname}-${hash}"
+
 # Parse command line arguments
 if [ $# = 0 ]; then
     print_help
@@ -50,10 +58,12 @@ fi
 user_and_machine="$1"
 shift 1
 if [ $# = 0 ]; then
+    complain "not enough arguments were given"
     print_help
     exit 1
 fi
 
+# And now do the commmand:
 case "$1" in
     --clean) # erase the directory on the remote machine
         # shellcheck disable=SC2029  # the $remote_dir is meant to be resolved in the client-side
@@ -82,9 +92,8 @@ case "$1" in
         ssh -q -t "$user_and_machine" "cd '$remote_dir' && exec \$SHELL -il"
         ;;
     --*) # fallback clase for a mismatched flag
-        say "unknown argument $1" 1>&2
+        complain "unknown argument $1"
         print_help
-        exit 1
         ;;
     *) # Sync & run a command
         do_sync "$user_and_machine" "$remote_dir"
