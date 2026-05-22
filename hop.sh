@@ -37,8 +37,8 @@ do_sync() {
 }
 
 # Check whether we have the required dependencies
-command -v rsync >/dev/null || ( complain "fatal: missing required dependency 'rsync'"; exit 1 )
-command -v ssh >/dev/null || ( complain "fatal: missing required dependency 'ssh'"; exit 1 )
+command -v rsync >/dev/null || { complain "fatal: missing required dependency 'rsync'"; exit 1; }
+command -v ssh >/dev/null || { complain "fatal: missing required dependency 'ssh'"; exit 1; }
 
 # Gather info about the project/environment
 hostname="$(hostname)"
