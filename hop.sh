@@ -29,7 +29,6 @@ do_sync() {
 
     say "syncing files to $user_and_machine:$remote_dir"
     rsync -azP --progress -h --delete --mkpath \
-        --include='**.gitignore' \
         --filter=':- .gitignore' \
         --delete-after \
         ./ "$user_and_machine:$remote_dir/"
