@@ -1,8 +1,6 @@
 #!/bin/sh
 
-set -ex
-
-SCRIPT_DIR="$(dirname "$0")"
+set -e
 
 if [ "$(id -u)" = 0 ]
 then  # running as root
@@ -11,4 +9,16 @@ else  # running as a normal user
     INSTALL_DIR="$HOME/.local/bin"
 fi
 
-cp "$SCRIPT_DIR/hop.sh" "$INSTALL_DIR/hop"
+case "$0" in
+    *install.sh)  # we are running locally
+        SCRIPT_DIR="$(dirname "$0")"
+        echo "Installing from local clone in '$SCRIPT_DIR'..."
+        set -x
+        cp "$SCRIPT_DIR/hop.sh" "$INSTALL_DIR/hop"
+        ;;
+    *)            # looks like we are running from outside of a clone
+        echo "Installing from GitHub repository 'dccsillag/hop'..."
+        set -x
+        curl -o "$INSTALL_DIR/hop" https://raw.githubusercontent.com/dccsillag/hop/refs/heads/main/hop.sh
+        ;;
+esac
