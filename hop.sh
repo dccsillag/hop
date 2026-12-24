@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-# Hop v0.1.1-dev -- https://github.com/dccsillag/hop
+# Hop v0.1.2-dev -- https://github.com/dccsillag/hop
 # Copyright (c) 2026 Daniel Csillag (https://dccsillag.xyz/). All rights reserved.
 # Licensed under the MIT license.
-VERSION=0.1.1-dev
+VERSION=0.1.2-dev
 set -e
 
 # Utils:
@@ -51,10 +51,8 @@ command -v rsync >/dev/null || { complain "fatal: missing required dependency 'r
 command -v ssh >/dev/null || { complain "fatal: missing required dependency 'ssh'"; exit 1; }
 command -v sha256sum >/dev/null || { complain "fatal: missing required dependency 'sha256sum'"; exit 1; }
 
-# Gather info about the project/environment
-hostname="$(hostname)"
-hash="$(pwd | sha256sum | cut -d' ' -f1)"
-remote_dir=".local/share/hop/${hostname}-${hash}"
+# Gather info about the project/environment and identify remote directory
+remote_dir=".local/share/hop/$(hostname)-$(pwd | tr '/' '%')"
 
 # Parse command line arguments
 if [ $# = 0 ]; then
