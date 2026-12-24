@@ -3,7 +3,7 @@
 # Hop v0.0.1-dev -- https://github.com/dccsillag/hop
 # Copyright (c) 2026 Daniel Csillag (https://dccsillag.xyz/). All rights reserved.
 # Licensed under the MIT license.
-VERSION=0.0.1-dev
+VERSION=0.0.2-dev
 set -e
 
 # Utils:
@@ -36,6 +36,17 @@ do_sync() {
         # --exclude='/.git' \
 }
 
+check_all_are_relative_paths() {
+    for path in "$@"; do
+        case "$path" in
+            ''|/*|..|../*|*/..|*/../*)
+                complain "expected a project-relative path without '..': $path"
+                exit 1
+                ;;
+        esac
+    done
+}
+
 # Check whether we have the required dependencies
 command -v rsync >/dev/null || { complain "fatal: missing required dependency 'rsync'"; exit 1; }
 command -v ssh >/dev/null || { complain "fatal: missing required dependency 'ssh'"; exit 1; }
@@ -65,21 +76,29 @@ case "$1" in
         # shellcheck disable=SC2029  # the $remote_dir is meant to be resolved in the client-side
         ssh -q -t "$user_and_machine" "rm -rf '$remote_dir'"
         ;;
-    --send) # copy files (potentially gitignored) to the remote machine
-        # rsync -avz --mkpath "$@"
-        # for path_to_send in "$@"
-        # do
-        #     :  # TODO
-        # done
-        : # TODO
+    --send)
+        shift
+        if [ $# = 0 ]; then
+            complain "--send requires at least one file or directory"
+            exit 1
+        fi
+        check_all_are_relative_paths "$@"
+
+        # Prefix paths so rsync doesn't treat leading '#' or ';' as comments.
+        printf './%s\0' "$@" | rsync -arzPh --mkpath --no-implied-dirs \
+            --from0 --files-from=- -- "./" "$user_and_machine:$remote_dir/"
         ;;
-    --get) # copy files (potentially gitignored) from the remote machine
-        # rsync -avz --mkpath "$@"
-        # for path_to_receive in "$@"
-        # do
-        #     :  # TODO
-        # done
-        : # TODO
+    --get)
+        shift
+        if [ $# = 0 ]; then
+            complain "--get requires at least one file or directory"
+            exit 1
+        fi
+        check_all_are_relative_paths "$@"
+
+        # Prefix paths so rsync doesn't treat leading '#' or ';' as comments.
+        printf './%s\0' "$@" | rsync -arzPh --mkpath --no-implied-dirs \
+            --from0 --files-from=- -- "$user_and_machine:$remote_dir/" "./"
         ;;
     --remove) # remove files (potentially gitignored) from the machine
         # # XXX should probably be a single rm-within-ssh call instead of a loop

@@ -9,6 +9,7 @@ Usage:
   hop [remote_host] --clean           # remove the directory in the remote machine
   hop [remote_host] --ssh             # sync files and SSH into the remote machine, in the synced directory
   hop [remote_host] --send [files]    # send the given files to the remote machine (even if they are gitignored)
+  hop [remote_host] --get [files]     # fetch the given files from the remote machine (even if they are gitignored)
   hop [remote_host] --remove [files]  # remove the given files from the remote machine
 ```
 
