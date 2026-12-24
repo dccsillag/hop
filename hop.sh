@@ -20,6 +20,7 @@ print_help() {
     echo "  hop [remote_host] --clean           # remove the directory in the remote machine"
     echo "  hop [remote_host] --ssh             # sync files and SSH into the remote machine, in the synced directory"
     echo "  hop [remote_host] --send [files]    # send the given files to the remote machine (even if they are gitignored)"
+    echo "  hop [remote_host] --get [files]     # fetch the given files from the remote machine (even if they are gitignored)"
     echo "  hop [remote_host] --remove [files]  # remove the given files from the remote machine"
 }
 
@@ -64,9 +65,17 @@ case "$1" in
         # shellcheck disable=SC2029  # the $remote_dir is meant to be resolved in the client-side
         ssh -q -t "$user_and_machine" "rm -rf '$remote_dir'"
         ;;
-    --send) # copy files (potentially gitignored) to the machine
+    --send) # copy files (potentially gitignored) to the remote machine
         # rsync -avz --mkpath "$@"
         # for path_to_send in "$@"
+        # do
+        #     :  # TODO
+        # done
+        : # TODO
+        ;;
+    --get) # copy files (potentially gitignored) from the remote machine
+        # rsync -avz --mkpath "$@"
+        # for path_to_receive in "$@"
         # do
         #     :  # TODO
         # done
