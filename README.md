@@ -4,7 +4,6 @@ Hop is a simple tool to synchronize files and run commands on remote machines.
 For example, it allows the user to write code locally, and seamlessly transfer and execute it in a remote machine.
 
 ```
-Hop version 0.1.2-dev
 Usage:
   hop [remote_host] [command_to_run]  # sync files and run the command in the remote machine
   hop [remote_host] --clean           # remove the directory in the remote machine
@@ -12,6 +11,8 @@ Usage:
   hop [remote_host] --send [files]    # send the given files to the remote machine (even if they are gitignored)
   hop [remote_host] --get [files]     # fetch the given files from the remote machine (even if they are gitignored)
 ```
+
+Hop strives to be very minimal. It is a single, readable shell script (`hop.sh`), with under 100 lines of code (<120 including whitespace).
 
 ## Example usage
 
@@ -67,7 +68,7 @@ $ ls -a
 ## Installation
 
 Just run the `install.sh` script.
-Will install to `~/.local/bin/hop` by default, or to `/usr/bin/hop` if running as root.
+It will install to `~/.local/bin/hop` by default, or to `/usr/bin/hop` if running as root.
 
 ```sh
 git clone https://github.com/dccsillag/hop.git
