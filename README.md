@@ -69,8 +69,15 @@ $ ls -a
 
 ## Installation
 
-Just run the `install.sh` script.
-It will install to `~/.local/bin/hop` by default, or to `/usr/bin/hop` if running as root.
+Run the `install.sh` script:
+
+```console
+$ curl https://raw.githubusercontent.com/dccsillag/hop/refs/heads/main/install.sh | bash
+```
+
+This will download `hop.sh` and install it to `~/.local/bin/hop` (if running as a normal user), or to `/usr/bin/hop` (if running as root).
+
+Alternatively, you can also run `install.sh` from within a clone of this repository; in this case, the script will copy the cloned repository's `hop.sh` script rather than download it from GitHub.
 
 ```sh
 git clone https://github.com/dccsillag/hop.git
