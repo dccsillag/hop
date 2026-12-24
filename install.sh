@@ -10,7 +10,7 @@ else  # running as a normal user
 fi
 
 case "$0" in
-    *install.sh)  # we are running locally
+    *install.sh) # we are running locally
         SCRIPT_DIR="$(dirname "$0")"
         GIT_COMMIT="$(cd $SCRIPT_DIR && git rev-parse --short HEAD)"
         echo "Installing from local clone in '$SCRIPT_DIR'..."
@@ -18,7 +18,7 @@ case "$0" in
         cp "$SCRIPT_DIR/hop.sh" "$INSTALL_DIR/hop"
         sed -i 's/^VERSION=[^ ]\+$/\0-git_'"$GIT_COMMIT"'/' "$INSTALL_DIR/hop"
         ;;
-    *)            # looks like we are running from outside of a clone
+    *) # looks like we are running from outside of a clone
         echo "Installing from GitHub repository 'dccsillag/hop'..."
         set -x
         curl -o "$INSTALL_DIR/hop" https://raw.githubusercontent.com/dccsillag/hop/refs/heads/main/hop.sh
