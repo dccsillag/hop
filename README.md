@@ -82,7 +82,7 @@ Installing from GitHub repository 'dccsillag/hop'...
 
 This will download `hop.sh` and install it to `~/.local/bin/hop` (if running as a normal user), or to `/usr/bin/hop` (if running as root).
 
-Alternatively, you can also run `install.sh` from within a clone of this repository; in this case, the script will copy the cloned repository's `hop.sh` script rather than download it from GitHub.
+Alternatively, you can also run `install.sh` from within a clone of this repository; in this case, the script will copy the cloned repository's `hop.sh` script rather than download it from GitHub, as well as adjust the version number to include the current commit hash.
 
 ```console
 $ git clone https://github.com/dccsillag/hop.git
