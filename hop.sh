@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-# Hop v0.0.1-dev -- https://github.com/dccsillag/hop
+# Hop v0.1.1-dev -- https://github.com/dccsillag/hop
 # Copyright (c) 2026 Daniel Csillag (https://dccsillag.xyz/). All rights reserved.
 # Licensed under the MIT license.
-VERSION=0.0.2-dev
+VERSION=0.1.1-dev
 set -e
 
 # Utils:
