@@ -73,14 +73,23 @@ Run the `install.sh` script:
 
 ```console
 $ curl https://raw.githubusercontent.com/dccsillag/hop/refs/heads/main/install.sh | bash
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+100    672 100    672   0      0   6997      0                              0
+Installing from GitHub repository 'dccsillag/hop'...
+[...]
 ```
 
 This will download `hop.sh` and install it to `~/.local/bin/hop` (if running as a normal user), or to `/usr/bin/hop` (if running as root).
 
 Alternatively, you can also run `install.sh` from within a clone of this repository; in this case, the script will copy the cloned repository's `hop.sh` script rather than download it from GitHub.
 
-```sh
-git clone https://github.com/dccsillag/hop.git
-cd hop
-./install.sh
+```console
+$ git clone https://github.com/dccsillag/hop.git
+Cloning into 'hop'...
+[...]
+$ cd hop
+$ ./install.sh
+Installing from local clone in '.'...
+[...]
 ```
