@@ -1,9 +1,10 @@
 # Hop
 
-TODO
+Hop is a simple tool to synchronize files and run commands on remote machines.
+For example, it allows the user to write code locally, and seamlessly transfer and execute it in a remote machine.
 
 ```
-Hop version 0.0.1
+Hop version 0.1.2-dev
 Usage:
   hop [remote_host] [command_to_run]  # sync files and run the command in the remote machine
   hop [remote_host] --clean           # remove the directory in the remote machine
@@ -11,6 +12,57 @@ Usage:
   hop [remote_host] --send [files]    # send the given files to the remote machine (even if they are gitignored)
   hop [remote_host] --get [files]     # fetch the given files from the remote machine (even if they are gitignored)
   hop [remote_host] --remove [files]  # remove the given files from the remote machine
+```
+
+## Example usage
+
+Suppose you are in a directory with the following files:
+
+```console
+$ ls -a
+.gitignore  plot.py  simulation.py
+```
+
+Here the script `simulation.py` runs some heavy simulations (which we would like to run in a more powerful remote machine), and `plot.py` plots the results, saving an image `results.png`.
+`.gitignore` simply specifies to ignore `/outputs` and `*.png`.
+
+Let's start by running simulations on our powerful cluster, which we can reach via `ssh cluster`. Normally, to run the simulations locally, we would do `python simulation.py`; to run remotely with Hop, we can simply do:
+
+```console
+$ hop cluster python simulation.py
+hop: syncing files to cluster:.local/share/hop/nikodym-%tmp%demo
+building file list ... 
+4 files to consider
+simulation.py
+            296B 100%       0B/s    0:00:00 (xfr#1, to-chk=0/4)
+hop: running python simulation.py 
+Running heavy computations... done!
+```
+
+This rsyncs the files in the current directory (respecting `.gitignore`) to the remote machine into an isolated directory, and then runs the given command (`python simulation.py`) in that directory.
+
+We can now similarly plot the results:
+
+```console
+$ hop cluster python plot.py
+hop: syncing files to cluster:.local/share/hop/nikodym-%tmp%demo
+building file list ... 
+4 files to consider
+plot.py
+             33B 100%       0B/s    0:00:00 (xfr#1, to-chk=1/4)
+hop: running python plot.py 
+Saved plot to results.png
+```
+
+We can now fetch the `results.png` file to view it locally:
+
+```console
+$ hop cluster --get results.png
+receiving incremental file list
+results.png
+              0B 100%       0B/s    0:00:00 (xfr#1, to-chk=0/2)
+$ ls -a
+.gitignore  plot.py  results.png  simulation.py
 ```
 
 ## Installation
