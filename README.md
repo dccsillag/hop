@@ -1,4 +1,6 @@
-# Hop
+<p align="center">
+    <h1 align="center">Hop</h1>
+</p>
 
 Hop is a simple tool to synchronize files and run commands on remote machines.
 For example, it allows the user to write code locally, and seamlessly transfer and execute it in a remote machine.
