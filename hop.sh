@@ -40,8 +40,7 @@ check_all_are_relative_paths() {
     for path in "$@"; do
         case "$path" in
             ''|/*|..|../*|*/..|*/../*)
-                complain "expected a project-relative path without '..': $path"
-                exit 1
+                complain "expected a project-relative path without '..': $path" && exit 1
                 ;;
         esac
     done
@@ -59,15 +58,13 @@ remote_dir=".local/share/hop/${hostname}-${hash}"
 
 # Parse command line arguments
 if [ $# = 0 ]; then
-    print_help
-    exit 1
+    print_help && exit 1
 fi
 user_and_machine="$1"
 shift 1
 if [ $# = 0 ]; then
     complain "not enough arguments were given"
-    print_help
-    exit 1
+    print_help && exit 1
 fi
 
 # And now do the commmand:
@@ -79,8 +76,7 @@ case "$1" in
     --send)
         shift
         if [ $# = 0 ]; then
-            complain "--send requires at least one file or directory"
-            exit 1
+            complain "--send requires at least one file or directory" && exit 1
         fi
         check_all_are_relative_paths "$@"
 
@@ -91,8 +87,7 @@ case "$1" in
     --get)
         shift
         if [ $# = 0 ]; then
-            complain "--get requires at least one file or directory"
-            exit 1
+            complain "--get requires at least one file or directory" && exit 1
         fi
         check_all_are_relative_paths "$@"
 
@@ -116,7 +111,7 @@ case "$1" in
         ;;
     --*) # fallback clase for a mismatched flag
         complain "unknown argument $1"
-        print_help
+        print_help && exit 1
         ;;
     *) # Sync & run a command
         do_sync "$user_and_machine" "$remote_dir"
