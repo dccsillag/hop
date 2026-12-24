@@ -21,7 +21,6 @@ print_help() {
     echo "  hop [remote_host] --ssh             # sync files and SSH into the remote machine, in the synced directory"
     echo "  hop [remote_host] --send [files]    # send the given files to the remote machine (even if they are gitignored)"
     echo "  hop [remote_host] --get [files]     # fetch the given files from the remote machine (even if they are gitignored)"
-    echo "  hop [remote_host] --remove [files]  # remove the given files from the remote machine"
 }
 
 do_sync() {
@@ -92,14 +91,6 @@ case "$1" in
         # Prefix paths so rsync doesn't treat leading '#' or ';' as comments.
         printf './%s\0' "$@" | rsync -arzPh --mkpath --no-implied-dirs \
             --from0 --files-from=- -- "$user_and_machine:$remote_dir/" "./"
-        ;;
-    --remove) # remove files (potentially gitignored) from the machine
-        # # XXX should probably be a single rm-within-ssh call instead of a loop
-        # for path_to_remove in "$@"
-        # do
-        #     ssh "$user_and_machine" "set -x && rm '$remote_dir/$path_to_remove'"  # `set -x` to print the rm command to the user
-        # done
-        : # TODO
         ;;
     --ssh) # SSH into the remote machine, in the path
         do_sync "$user_and_machine" "$remote_dir"
