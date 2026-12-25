@@ -98,7 +98,7 @@ case "$1" in
         say "SSHing into the machine"
         ssh -q -t "$user_and_machine" "cd '$remote_dir' && exec \$SHELL -il"
         ;;
-    --*) # fallback clase for a mismatched flag
+    --*) # fallback case for a mismatched flag
         complain "unknown argument $1"
         print_help && exit 1
         ;;
